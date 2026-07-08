@@ -225,3 +225,8 @@ Voltage derating:
     - Test 4: P=1W, UT=22C, IT=38C &rarr; +16C v. 1W = 16    K/W
     
 SMD keramiske kondensatorer 2.2uF 450V [her](https://mou.sr/4eBqHqi)
+
+# Indkøbsliste
+- [ATmega328P](https://mou.sr/4wtF8DM)
+- Oscillator [ECS ECS-TXO53-S3](https://mou.sr/4wcsA3K)
+- Supercap
