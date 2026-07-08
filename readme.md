@@ -7,6 +7,7 @@
 - Automatisk lysstyrkedæmpning
 - Temperaturføler
 - Komponenter skal virke ved 85C (varm dag &leq;40C+4W*10K/W=80C)
+- Backup-batteri, skal oscillator og tæller kørende i 1 måned??
 
 
 # Strømforsyning
@@ -106,22 +107,68 @@ Skal power supply være på et separat print?
 - Ensretter IC
     - sdf
 
-# Timekeeping
+# Microcontroller + GNSS
+
+### Krav
+- Input capture
+- Extern oscillator
+- 20MHz
+- 12x GPIO (8 til rør, 3 til multiplexing, 1 til kommaer)
+- 2x I2C/SPI/UART (til temperaturføler + GPS)
+- PWM udgang til lysdæmpning? 
+
+### GNSS modul
+Different types of GNSS modules exist, some have IMUs and can do dead-reckoning when GNSS signal is lost. 
+Some are single band, others are multi band and can keep a fix on multiple different frequencies at once, to increase accuracy and likelyhood of enough visible satellites, and decrease time-to-fix. 
+Assisted GNSS is when the module acquires ephemeris data about satellites from a source such as cell towers, making time-to-fix much faster.
+As we are building a clock, positioning accuracy, dead-reckoning and IMU are completely irrelavant, and as the clock will not have a sim-card, so is A-GNSS. 
+There is however one feature which is exceedingly useful: single satellite time-fix.
+Normally, a GNSS module requires view of four satellites to maintain a position-and-time fix, but since the clock is stationary, you can trust that the position does not change.
+Therefore, when the position is known, only a single satellite is technically required to maintain the time-only. 
+There are only a few module available with this functionality, such as the uBlox units ending in -T of -F, and most are a little pricey.
+You can sometimes be lucky to find an NEO/LEA-M8T on ebay at a highly advantageous price though. 
+This seems the only reasonable way to get a GNSS module with single-satellite timing without paying €200+.
+
+
+- Position modules
+    - [Teseo LIV3F](https://dk.farnell.com/stmicroelectronics/teseo-liv3f/rf-receiver-1-57542ghz-40-to-85deg/dp/2980958)
+    - u-Blox NEO-6M V2 (den som sidder på alle de billige boards)
+- Timing modules
+    - uBlox NEO-F10T (very good but very expensive)
+    - uBlox M8T (single-satellite reception, 250kr on ebay)
+
+# Offline timekeeping
 Forskellige niveauer af præcision: MCUens interne RC oscillator, normal kvartskrystal, temperaturkonpenseret krystaloscillator (TCXO), ovnkontrolleret krystaloscillator (OCXO). Desuden kan en oscillator *disciplineres* mht. et præcist eksternt signal, f.eks. GPS for en stor forbedring i stabilitet.
 
 Stratum 3??
 
+Full size/half size = de normale ovalformede man kender. Full size er den høje, half size er samme footprint men lavere.
+De store firkantede hedder enten DIP14 (20.3x13.2mm) eller DIP8 (13.2x13.2mm). 
+
+Output types: sine, clipped sine, CMOS/HCMOS/LVCMOS
+
+ATtiny2313 man tage 0-16MHz som ekstern clock (tabel 9 i datablad). Ekstern clock på XTAL1
+
 - OCXO
     - [CTS 139VGEVS10M000](https://mou.sr/4afKvxZ)
+    - [Connor-Winfield OH20TSE-010.0M](https://www.digikey.dk/en/products/detail/connor-winfield/OH20TSE-010-0M/22111524)
+    - [IQD Micro Crystal OCXOV‑AV5‑10.000](https://dk.rs-online.com/web/p/ocxo-oscillatorer/0566009) SMD
     - Bruger en lille "ovn" til at opvarme krystallen og holde dens temperatur stabil
 - TCXO
     - Typisk tilgændelige i 280ppb, hvilket er super
     - De har god temperaturstabilitet, men ikke nødvedigvis god *aging*
     - MEMS vs quartz. MEMS har bedre aging, bedre temperaturforudsigelighed, bedre dynamisk stabilitet (når temp. ændrer sig), lavere fejlrater. De er dog dyrere, har mere fasestøj, og bruger mere strøm.
     - [SiTime MEMS](https://www.sitime.com/products/ultrastable-mhz-super-tcxos/super-tcxos/sit5356)
+    - [ECS ECS-TXO53-S3](https://mou.sr/4wcsA3K)
 
-Vi vil gerne under 1s afvigelse over et år uden GPS, dette 
 
+Vi vil gerne under 1s afvigelse over et år uden GPS, dette kræver &lt;31ppb afvigelse. Fordi afvigelse altid er opgivet over hele oscillatorens temperaturspænd, vil den virkelige nøjagtig nære en del bedre. Vi går efter &lt;50ppb efter disciplinering. Ved at antage at disciplinering giver 10x forbedring &rarr; 500ppb.
+
+XO specifikationskrav: &pm;0.5ppm or better, 10-16MHz, quartz/mems, DIP14 package, 70&deg;C
+
+# Backup batteri
+Krystal trækker ca. 50mA. ATmega328P trækker <<1mA ved korrekt brug af strømsparefunktioner. GNSS modul backupstrøm = 15uA
+Måske der skal en backup-krystal til også, som bruger mindre strøm? Antag samlet backup strømforbrug v. 3.3V <1mA.
 
 
 # Udførsel, lagkagekasse
@@ -131,6 +178,11 @@ Forsynet med 170V reguleret direkte fra ensrettet mains, derudover lille indpakk
 Forsyning på separat print, som hænger under styreprint med 20mm standoffs, og bruger disse til forbindelse.
 Ensretter, CRC filter, TO-3 transistor, (en cap mere?)
 Strømindgang via IEC C7 stik uden ground, intet at bruge det til.
+
+To ting kan ødelægge livstiden af en supercap: spænding samt temperatur. Hvis begge disse er lave er der måske håb for at den holder længe nok. Spænding har en langt stærkere effekt end temperature. 0.2V lavere spænding vil fordoble levetiden, mens 10C mindre gør det samme [Supercap lifetime explained PDF].
+
+
+Voltage derating: 
 
 
 
@@ -151,13 +203,18 @@ Strømindgang via IEC C7 stik uden ground, intet at bruge det til.
     - Modstande
     - AC-DC forsyning
 - Styreprint
-    - ATtiny2313 x1
+    - Microcontroller (ATtiny2313?)
     - Shift register x4
     - Quad optokobler f.eks. LTV-845M x4
     - SN74141 x4
     - MPSA42 NPN transistor
     - 6x Anodemodstande til nixierør 1/2W
     - 2x Anodemodstande til NE2 lamper 1/4W
+    - Højnøjagtig oscillator
+    - Laveffektoscillator til backup??
+    - GPS chip
+    - GPS antennestik
+    - Backup batteri/supercap
 
 # Enclosure
 ### Varmeafgivelse
