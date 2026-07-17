@@ -11,7 +11,11 @@
 
 
 # Strømforsyning
-Nixie uret skal bruge to spændinger for at fungere: 5Vdc til microcontroller og logiske kredse, samt 180Vdc til at trække nixierørene. Hvert rør kan tåle op til 3.5mA, så med 6 rør skal strømforsyningen levere 21mA + lidt til de 4 små nixie prikker, så i alt maks. 30mA v. 180Vdc. Det er nok ikke nødvendigt med PFC ved 30mA, men det kunne måske være sjovt at lave hvis der er plads til det. Evt. kan strøforsyningen blive lavet på et separat print, som kan placeres under nixie-printet, så burde der være masser af plads. Skal den kunne skifte mellem 230Vac og 120Vac, og skal den gøre det automatisk?
+Nixie uret skal bruge to spændinger for at fungere: 5Vdc til microcontroller og logiske kredse, samt 180Vdc til at trække nixierørene. 
+Hvert rør kan tåle op til 3.5mA, så med 6 rør skal strømforsyningen levere 21mA + lidt til de 4 små nixie prikker, så i alt maks. 30mA v. 180Vdc. 
+Det er nok ikke nødvendigt med PFC ved 30mA, men det kunne måske være sjovt at lave hvis der er plads til det. 
+Evt. kan strøforsyningen blive lavet på et separat print, som kan placeres under nixie-printet, så burde der være masser af plads. 
+Skal den kunne skifte mellem 230Vac og 120Vac, og skal den gøre det automatisk?
 
 
 
@@ -22,8 +26,36 @@ Nixie uret skal bruge to spændinger for at fungere: 5Vdc til microcontroller og
     - Turn-off voltage: ??
 - NE-2 lampe:
     - &lt;1mA
-- 180Vdc, 20mA
+- Justerbar ~180Vdc, 25mA
 - Current limiting, [foldback](https://www.eeeguide.com/foldback-current-limiting-circuit/)
+- DIP switch med to kontakter til spændingsindstilling. Vout=150V+DIP*10V &rarr; 150, 160, 170, eller 180.
+
+På R12-150B er spændingsstyring, som justerer mellem min-max for 0-4V. 
+Faktisk interval=[92-200], interval som skal bruges [150-180].
+Dvs. den skal justere mellem 53.7% og 81.5% af vejen mellem Vmin og Vmax, altså [2.15V,3.26V] på Vadj.
+Det giver [43.0%, 50.4%, 57.8%, 65.2%] af 5V.
+
+Konfigurationer: 
+1. Brug forsyningens interne 1k&ohm; og dipswitch til spændingsdeling &rarr; alle spændinger vil ikke kunne ligge nøjagtig hvor de skal, da der ikke kan være uniform afstand mellem niveauer **god hvis nivear er *tætte nok***
+1. Samme som over men mindre modstande til dipswitch + forstærker &rarr; stadig diskrepans, men den kan blive arbitrært lille ved højt gain / bruger en opamp **3 er bedre**
+1. Constant current pump + dipswitchmodstand / bruger en opamp og en transistor **ret god**
+1. Feedback kredsløb direkte fra HV udgang som er koblet tilbage til Vadj &rarr; kan få *nøjagtig* de rigtige spændinger / bruger også en opamp + måske stabilitetsproblemer?? **risikabel**
+
+### 1. 
+Der er tre modstande, R1||LS, R2||MS, og R3 som er i serie med begge. 
+R3 er givet, da den i serie alene skal give Vmin.
+R1+R2 er også givet da den sammen med R3 skal give Vmax.
+Det efterlader én frihedsgrad, R1, som så bestemmer R2 (eller omvendt).
+Alternativt, kald frihedsgraden for x=R2-R1.
+Større x giver større afstand mellem V1 og V2.
+Løsninger: enten sæt R1 så V1=160V, og løs for R2; sæt R2 så V2=170V og løs for R1; eller optimér x så RMS afvigelse af V1 og V2 minimeres.
+
+R3/(1k&ohm;+R3) = 43.0% &rarr; R3 = 754&ohm;
+
+- V1=160: (R3+R1)/(R3+R1+1k&ohm;) = 50.4% &rarr; 
+- (R3+R1+R2)/(R3+R1+R2+1k&ohm;) = 65.2% &rarr; 
+
+
 
 ### Der findes mange forskellige måder at opnå disse to spændinger:
 - 12/24Vdc indgang &rarr; DC-DC til 5V + boost converter til 180Vdc
@@ -56,7 +88,7 @@ nixierørene kan denne spænding bruges direkte; 5V AC-DC
     - Ret sej løsning, galvanisk adskillelse, høj virkningsgrad, ikke nemt.
     - 
 
-Skal power supply være på et separat print?
+Skal power supply være på et separat print? Ja
 
 ### Varmeplader
 - Fischer Eletronik SK 13
@@ -109,15 +141,30 @@ Skal power supply være på et separat print?
 
 # Microcontroller + GNSS
 
-### Krav
-- Input capture
+## Krav
+- 2/3 timer/counters, en/to normale (afhængig af clock layout), en med input capture
 - Extern oscillator
 - 20MHz
 - 12x GPIO (8 til rør, 3 til multiplexing, 1 til kommaer)
 - 2x I2C/SPI/UART (til temperaturføler + GPS)
-- PWM udgang til lysdæmpning? 
+- PWM- eller analogudgang til lysdæmpning?
+- Software clock source switching or 20MHz at 1.8V
 
-### GNSS modul
+## Candidates
+- ATmega328P
+    - No live clock source switching
+- ATmega1284P
+    - No live clock source switching
+    - Big DIP package
+- megaAVR 0 series: 
+    - Only [ATmega4809](https://mou.sr/4aIu5yk) available as DIP-40
+- AVR DA
+    - [AVR32DA28](https://mou.sr/4bh1ksJ), [AVR64DA28](https://mou.sr/4vTyoQ1), [AVR128DA28](https://mou.sr/4vSp2nj)
+    - Run-time clock switching, also 24MHz at 1.8V
+    - Internal 24MHz oscillator
+
+
+## GNSS modul
 Different types of GNSS modules exist, some have IMUs and can do dead-reckoning when GNSS signal is lost. 
 Some are single band, others are multi band and can keep a fix on multiple different frequencies at once, to increase accuracy and likelyhood of enough visible satellites, and decrease time-to-fix. 
 Assisted GNSS is when the module acquires ephemeris data about satellites from a source such as cell towers, making time-to-fix much faster.
@@ -136,6 +183,19 @@ This seems the only reasonable way to get a GNSS module with single-satellite ti
 - Timing modules
     - uBlox NEO-F10T (very good but very expensive)
     - uBlox M8T (single-satellite reception, 250kr on ebay)
+
+## Antenne
+- PCB ceramic patch antenna
+    - Skal bruge stort ground plane (70x70mm helst)
+- Micro strip antenna (rigtig PCB antenne)?
+- Aktiv vs passiv?
+- Linear vs RHCP. GPS is RHCP
+- [GPS antanna design guide](https://pcbsync.com/gps-antenna-pcb/)
+- Qaudrifilar hex antenna
+- Chip antenne
+    - Linear polarization, so -3dB by default
+    - Very small, omnidirectional, no ground plane necessary, highly convenient and cheap too
+    - [RUN mXTEND NN02-224](https://www.digikey.com/en/products/detail/ignion/NN02-224/10108242)
 
 # Offline timekeeping
 Forskellige niveauer af præcision: MCUens interne RC oscillator, normal kvartskrystal, temperaturkonpenseret krystaloscillator (TCXO), ovnkontrolleret krystaloscillator (OCXO). Desuden kan en oscillator *disciplineres* mht. et præcist eksternt signal, f.eks. GPS for en stor forbedring i stabilitet.
@@ -166,9 +226,47 @@ Vi vil gerne under 1s afvigelse over et år uden GPS, dette kræver &lt;31ppb af
 
 XO specifikationskrav: &pm;0.5ppm or better, 10-16MHz, quartz/mems, DIP14 package, 70&deg;C
 
-# Backup batteri
-Krystal trækker ca. 50mA. ATmega328P trækker <<1mA ved korrekt brug af strømsparefunktioner. GNSS modul backupstrøm = 15uA
-Måske der skal en backup-krystal til også, som bruger mindre strøm? Antag samlet backup strømforbrug v. 3.3V <1mA.
+# Lysstyrkedæmpning
+Lysstyrken fra rørene skal kunne dæmpes af MCUen, for at tilpasse til lysniveau i værelset.
+Rørenes lysstyrke er strømstyret, så der skal være justerbar strømbegrænser i serie med rørene.
+Hver lampe skal have sin egen uafhængige strømbegrænser, både for at sikre jævn lysstyrke ved variationer i rørimpedans mellem lamper og mellem cifre, men mere vigtigt som overstrømsbeskyttelse i tilfælde af at et rør fejler eller bliver afmonteret.
+
+SN74141 skal være ved GND niveau, derfor må strømbegrænser placeres før denne, og altså med collector ved ca. 60V når røret er slukket og &lt;2.5V når det er tændt. Du skal også bruge 10x så mange ved at sætte dem efter røret &rarr; de skal være før!
+
+1:6 high-side current mirror med PNP transistorer, hvor hvert rør får en transistor.
+Til at generere referencestrøm bruges en low-side opamp drevet NPN transistor. 
+Mellem NPN og PNP sættes en modstand så ingen behøver kunne klare høje spændinger.
+
+
+# Reserveforsyning
+## Standby strømforbrug
+- Oscillator
+    - SiTime rækker ca. 50mA - aaaaalt for meget
+    - ECS trækker 8mA @ 3V, også alt for meget
+- MCU
+    -  Trækker <1uA @ 1.8V ved korrekt brug af strømsparefunktioner.
+- GNSS
+    - NEO-M8T Standby power = 15uA @ 1.8V
+- LDO eller buck
+    - [MCP1700](https://mou.sr/4wEtxCd): Vmin=2.3V, Iq=1.6uA (TO-92)
+    - [TPS7A02](https://mou.sr/3RoL02q): Vmin=1.5V, Iq=25nA, Faktisk dropout ved uA=50-100mV (SOT-23-5)
+
+Der skal bruges en backup-krystal, som bruger mindre strøm
+
+For at MCUen bruger mindst muligt strøm skal den køres ved 1.8V, men ved denne spænding kan den kun køre op til 4MHz. 
+
+Options: 
+- Kør MCU ved 5V 20MHz, også under reserveforsyning
+    - 2 20MHz oscillatorer, en ultra strabil og en strømsparende. Strømsparende driver altid clocken og en timer, stabil driver en anden timer. Skift mellem timere ved strømafbrydelse.
+    - Skal forsynes med 5V &rarr; enten meget lavt headroom for LDO, ellers kræver det buck-boostconverter.
+- Kør MCU ved 1.8V 4MHz, også under normal drift.
+    - En stabil 20MHz oscillator og en strømsparende 4MHz. 20MHz driver en timer, 4MHz driver altid clocken+en timer. Skift til 4MHz timer ved strømafbrydelse.
+    - Hvis 4MHz er nok til det den skal udregne fungerer det fint.
+- Find en MCU som kan tage to clock inputs, og skifte mellem dem i software.
+    - Ingen classic AVR kan, skal bruge 
+- Extern clock multiplexer
+- Brug AVR Dx, de kan køre 20MHz ved 1.8V!?
+
 
 
 # Udførsel, lagkagekasse
@@ -181,8 +279,10 @@ Strømindgang via IEC C7 stik uden ground, intet at bruge det til.
 
 To ting kan ødelægge livstiden af en supercap: spænding samt temperatur. Hvis begge disse er lave er der måske håb for at den holder længe nok. Spænding har en langt stærkere effekt end temperature. 0.2V lavere spænding vil fordoble levetiden, mens 10C mindre gør det samme [Supercap lifetime explained PDF].
 
+Med switchmode vil den ligge under 30C næsten altid &rarr; 40C under 70C &rarr; 10^4 forbedring i levetid.
 
-Voltage derating: 
+
+
 
 
 
@@ -227,6 +327,9 @@ Voltage derating:
 SMD keramiske kondensatorer 2.2uF 450V [her](https://mou.sr/4eBqHqi)
 
 # Indkøbsliste
-- [ATmega328P](https://mou.sr/4wtF8DM)
-- Oscillator [ECS ECS-TXO53-S3](https://mou.sr/4wcsA3K)
+- MCU
+- Nøjagtig oscillator [ECS ECS-TXO53-S3](https://mou.sr/4wcsA3K)
+- Strømsparende oscillator
 - Supercap
+- LDO
+- Antenna
