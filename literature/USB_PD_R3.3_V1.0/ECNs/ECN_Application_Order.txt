@@ -1,0 +1,181 @@
+USB_PD_R3.3_V1.0 — Engineering Change Notices
+============================================================
+
+The ECNs below are listed in the order they were applied to the
+specification. Each ECN's changes assume the ones above it are
+already present; applying them out of order may not resolve.
+
+ 1. Source Type Power Rules  (Causeway 18765)
+    Applied: 2026-03-27
+    File:    USB PD R3.2 V1.2 ECN - Source Type Power Rules.pdf
+    Diff:    e7f35223c964 → 501cc6dcfaa6
+
+ 2. Negative AMS Acknowledgement  (Causeway 18811)
+    Applied: 2026-04-24
+    File:    USB PD R3.2 V1.2 ECN - Negative AMS Acknowledgement.pdf
+    Diff:    714ba3deb8b1 → b985fedf0a74
+
+ 3. Make Variable Supply Useful in Sink Capabilities  (Causeway 18723)
+    Applied: 2026-05-13
+    File:    USB PD R3.2 V1.2 ECN - Make Variable Supply Useful in Sink Capabilities.pdf
+    Diff:    9a3be0c1f560 → 747c03cb5c94
+
+ 4. Zero Negotiated Power  (Causeway 18755)
+    Applied: 2026-05-20
+    File:    USB PD R3.2 V1.2 ECN - Zero Negotiated Power.pdf
+    Diff:    27bd6e34949b → 94828362acd4
+
+ 5. Update Capabilities  (Causeway 18809)
+    Applied: 2026-06-10
+    File:    USB PD R3.2 V1.2 ECN - Update Capabilities.pdf
+    Diff:    be1c1a0d8737 → b644c542bba1
+
+ 6. BIST Shared Test Mode Deprecation  (Causeway 16140)
+    Applied: 2026-06-10
+    File:    USB PD R3.2 V1.2 ECN - BIST Shared Test Mode Deprecation.pdf
+    Diff:    be1c1a0d8737 → c779abb5e711
+
+ 7. Clean up Alternate Mode alias language  (Causeway 18474)
+    Applied: 2026-06-10
+    File:    USB PD R3.2 V1.2 ECN - Clean up Alternate Mode alias language.pdf
+    Diff:    be1c1a0d8737 → bf14ad7c7370
+
+ 8. IppsCLMin  (Causeway 18539)
+    Applied: 2026-07-02
+    File:    USB PD R3.2 V1.2 ECN - IppsCLMin.pdf
+    Diff:    79466b7c4c32 → 8671b08b22cf
+
+ 9. Standardize AMS Repetition  (Causeway 18881)
+    Applied: 2026-07-06
+    File:    USB PD R3.2 V1.2 ECN - Standardize AMS Repetition.pdf
+    Diff:    8671b08b22cf → 39e67276904f
+
+10. Minor clarifications  (Causeway 18891)
+    Applied: 2026-07-06
+    File:    USB PD R3.2 V1.2 ECN - Minor clarifications.pdf
+    Diff:    39e67276904f → c55fbbcaf4bd
+
+11. VCONN Ownership  (Causeway 18802)
+    Applied: 2026-07-07
+    File:    USB PD R3.2 V1.2 ECN - VCONN Ownership.pdf
+    Diff:    0b9cd8a35817 → 7debf8ea66b6
+
+12. tSrcTransition  (Causeway 18788)
+    Applied: 2026-07-08
+    File:    USB PD R3.2 V1.2 ECN - tSrcTransition.pdf
+    Diff:    0b9cd8a35817 → 942ab3c98d91
+
+13. SPR Sink AVS deprecation  (Causeway 18885)
+    Applied: 2026-07-08
+    File:    USB PD R3.2 V1.2 ECN - SPR Sink AVS deprecation.pdf
+    Diff:    8671b08b22cf → bddc73ea717f
+
+14. Clarify language around VDM requirements  (Causeway 18854)
+    Applied: 2026-07-08
+    File:    USB PD R3.2 V1.2 ECN - Clarify language around VDM requirements.pdf
+    Diff:    79466b7c4c32 → f232eec8b157
+
+15. Require Source Capabilities Extended when source has batteries  (Causeway 18865)
+    Applied: 2026-07-08
+    File:    USB PD R3.2 V1.2 ECN - Require Source Capabilities Extended when source has batteries.pdf
+    Diff:    79466b7c4c32 → 2c17f5605cca
+
+16. Defer AVS and PPS APDOs  (Causeway 18922)
+    Applied: 2026-08-19
+    File:    USB PD R3.2 V1.2 ECN - Defer AVS and PPS APDOs.pdf
+    Diff:    32c1b75eced2 → 175d898540e5
+
+17. MessageID counter behavior after Power Role Swap or Fast Role Swap  (Causeway 18925)
+    Applied: 2026-08-19
+    File:    USB PD R3.2 V1.2 ECN - MessageID counter behavior after Power Role Swap or Fast Role Swap.pdf
+    Diff:    32c1b75eced2 → c60340559dcc
+
+18. Adding Vconn to Sink Mode Sources  (Causeway 18179)
+    Applied: 2026-08-19
+    File:    USB PD R3.2 V1.2 ECN - Adding Vconn to Sink Mode Sources.pdf
+    Diff:    32c1b75eced2 → 6ad3865d6177
+
+19. PPS Constant Power Clarification  (Causeway 18762)
+    Applied: 2026-08-19
+    File:    USB PD R3.2 V1.2 ECN - PPS Constant Power Clarification.pdf
+    Diff:    32c1b75eced2 → 3622bb2873c6
+
+20. VCONN Removal Allowance for Non-Data-Capable Sources  (Causeway 18913)
+    Applied: 2026-08-28
+    File:    USB PD R3.2 V1.2 ECN - VCONN Removal Allowance for Non-Data-Capable Sources.pdf
+    Diff:    32c1b75eced2 → 52da91f6ef51
+
+21. Discovery Identify Applicability and Port Number  (Causeway 18901)
+    Applied: 2026-08-28
+    File:    USB PD R3.2 V1.2 ECN - Discovery Identify Applicability and Port Number.pdf
+    Diff:    70c8bd7d098c → d9091c1ce25b
+
+22. Add Deprecated VDO tables for Passive and Active Cables, and AMA  (Causeway 18937)
+    Applied: 2026-08-28
+    File:    USB PD R3.2 V1.2 ECN - Add Deprecated VDO tables for Passive and Active Cables, and AMA.pdf
+    Diff:    32c1b75eced2 → 5dfbf73b75ff
+
+23. Remove VDEM Unstructured Field  (Causeway 18946)
+    Applied: 2026-09-25
+    File:    USB PD R3.2 V1.2 ECN - Remove VDEM Unstructured Field.pdf
+    Diff:    8f7e1f6ba057 → da676a3e007c
+
+24. Data Reset Vconn Power Cycling Timing  (Causeway 18983)
+    Applied: 2026-09-25
+    File:    USB PD R3.2 V1.2 ECN - Data Reset Vconn Power Cycling Timing.pdf
+    Diff:    1fb03e03dbb4 → 84fccab0bab1
+
+25. Deprecate VDMBusyCounter and Remove nBusyCount Limit  (Causeway 18968)
+    Applied: 2026-09-25
+    File:    USB PD R3.2 V1.2 ECN - Deprecate VDMBusyCounter and Remove nBusyCount Limit.pdf
+    Diff:    a646c4ada114 → aa5f53a65ec4
+
+26. PPS Behavior Clarification  (Causeway 18916)
+    Applied: 2026-09-25
+    File:    USB PD R3.2 V1.2 ECN - PPS Behavior Clarification.pdf
+    Diff:    036abcfd4972 → 18065f468b82
+
+27. Restore the AMC Product Type, and DFP VDO fixes and additions  (Causeway 19003)
+    Applied: 2026-10-06
+    File:    USB PD R3.2 V1.2 ECN - Restore the AMC Product Type, and DFP VDO fixes and additions.pdf
+    Diff:    3520db937c51 → 72f2414f0a1a
+
+28. Update EPR Entry Flow  (Causeway 18903)
+    Applied: 2026-10-06
+    File:    USB PD R3.2 V1.2 ECN - Update EPR Entry Flow.pdf
+    Diff:    3520db937c51 → 17da97c1a5eb
+
+29. Rounding Conflicts  (Causeway 18986)
+    Applied: 2026-10-06
+    File:    USB PD R3.2 V1.2 ECN - Rounding Conflicts.pdf
+    Diff:    82c97da8788d → 2d6cdb758a0e
+
+30. EPR clarification  (Causeway 18900)
+    Applied: 2026-10-06
+    File:    USB PD R3.2 V1.2 ECN - EPR clarification.pdf
+    Diff:    4f7da12dcaac → a2dcffeee271
+
+31. Remove Sink OVP Continuous Cycling Requirements  (Causeway 19037)
+    Applied: 2026-10-13
+    File:    USB PD R3.2 V1.2 ECN - Remove Sink OVP Continuous Cycling Requirements.pdf
+    Diff:    24839142c5c4 → be72385eb89c
+
+32. Allow BUSY Response to Enter Mode Command  (Causeway 19048)
+    Applied: 2026-10-13
+    File:    USB PD R3.2 V1.2 ECN - Allow BUSY Response to Enter Mode Command.pdf
+    Diff:    1dbc1639f1f7 → 277580e873b9
+
+33. Updates and clarifications on source and sink requirements during transitions  (Causeway 18761)
+    Applied: 2026-10-13
+    File:    USB PD R3.2 V1.2 ECN - Updates and clarifications on source and sink requirements during transitions.pdf
+    Diff:    0e8d51f6efb0 → 869362c1f97c
+
+34. Disallow Source_cap PPS APDO without AVS APDO
+    Applied: 2026-10-13
+    File:    USB PD R3.2 V1.2 ECN - Disallow Source_cap PPS APDO without AVS APDO.pdf
+    Diff:    67aa7a1542e2 → 514ed18a3843
+
+35. UFP VDO fixes, Number of USB lanes, and UFP VDO Legacy Tables  (Causeway 19034)
+    Applied: 2026-10-16
+    File:    USB PD R3.2 V1.2 ECN - UFP VDO fixes, Number of USB lanes, and UFP VDO Legacy Tables.pdf
+    Diff:    036abcfd4972 → 0466160b047f

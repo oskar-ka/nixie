@@ -1,16 +1,18 @@
 
 # Features
-- 6x IN-8
-- 2/4x NE-2
+- 6x IN-8 + 2/4x NE-2
 - GPS disciplined, temperature compensated crystal oscillator
-- Lysnetspænding i EU kan lovligt variere mellem 207Vac til 253Vac, som giver halveret DC på 146-182Vdc
+- Input voltage variation robust
 - Automatisk lysstyrkedæmpning
-- Temperaturføler
+- Individual per-lamp soft blanking.
+- Temperature sensor
+- Show temperature / date when ???
 - Komponenter skal virke ved 85C (varm dag &leq;40C+4W*10K/W=80C)
-- Backup-batteri, skal oscillator og tæller kørende i 1 måned??
+- Backup-batteri, skal holde oscillator og tæller kørende i 1 måned??
 
 
 # Strømforsyning
+Lysnetspænding i EU kan lovligt variere mellem 207Vac til 253Vac, som giver halveret DC på 146-182Vdc. Uret skal kunne klare begge dele.
 Nixie uret skal bruge to spændinger for at fungere: 5Vdc til microcontroller og logiske kredse, samt 180Vdc til at trække nixierørene. 
 Hvert rør kan tåle op til 3.5mA, så med 6 rør skal strømforsyningen levere 21mA + lidt til de 4 små nixie prikker, så i alt maks. 30mA v. 180Vdc. 
 Det er nok ikke nødvendigt med PFC ved 30mA, men det kunne måske være sjovt at lave hvis der er plads til det. 
@@ -60,6 +62,8 @@ R3/(1k&ohm;+R3) = 43.0% &rarr; R3 = 754&ohm;
 ### Der findes mange forskellige måder at opnå disse to spændinger:
 - 12/24Vdc indgang &rarr; DC-DC til 5V + boost converter til 180Vdc
     - [Recom R12-150B](https://www.tme.eu/dk/en/details/r12-150b/dc-dc-converters/recom/)
+- USB PD indgang 12V / 20V &rarr; DC-DC til 5V + boost converter til 180Vdc
+    - [Adafruit HUSB238](https://www.adafruit.com/product/5807)
 - 230Vac indgang &rarr; diodebro som giver 325Vdc, med den rigtige modstand før 
 nixierørene kan denne spænding bruges direkte; 5V AC-DC
     - Rimelig ueffektivt og ikke så sejt, men meget nemt
@@ -84,9 +88,10 @@ nixierørene kan denne spænding bruges direkte; 5V AC-DC
         - TO-220 [BUL741](https://mou.sr/3Q8gnh7): 2K/W op til 60W
         - TO-3 [MJ15024](https://mou.sr/4uGqn01): 0.7K/W op til 250W
     - eller buck-converter?
-- 230Vac &rarr; reguleret flyback converter med 2 udgange!!
+- 230Vac + ensretter &rarr; reguleret flyback converter med 2 udgange!!
     - Ret sej løsning, galvanisk adskillelse, høj virkningsgrad, ikke nemt.
-    - 
+- 5V / 12V &rarr; flyback converter
+    - [Lillebitte transformer](https://www.lcsc.com/product-detail/C415291.html?s_z=n_q_c415291&globalKeyword=c415291)
 
 Skal power supply være på et separat print? Ja
 
@@ -139,7 +144,7 @@ Skal power supply være på et separat print? Ja
 - Ensretter IC
     - sdf
 
-# Microcontroller + GNSS
+# Microcontroller
 
 ## Krav
 - 2/3 timer/counters, en/to normale (afhængig af clock layout), en med input capture
@@ -164,7 +169,7 @@ Skal power supply være på et separat print? Ja
     - Internal 24MHz oscillator
 
 
-## GNSS modul
+# GNSS modul
 Different types of GNSS modules exist, some have IMUs and can do dead-reckoning when GNSS signal is lost. 
 Some are single band, others are multi band and can keep a fix on multiple different frequencies at once, to increase accuracy and likelyhood of enough visible satellites, and decrease time-to-fix. 
 Assisted GNSS is when the module acquires ephemeris data about satellites from a source such as cell towers, making time-to-fix much faster.
@@ -185,6 +190,8 @@ This seems the only reasonable way to get a GNSS module with single-satellite ti
     - uBlox M8T (single-satellite reception, 250kr on ebay)
 
 ## Antenne
+GNSS bruger forskellige frekvenser på tværs af kontinenter, men også indenfor samme. Spænder mellem ca. 1175MHz til 1575MHz. L1 vs L5 multiband?
+
 - PCB ceramic patch antenna
     - Skal bruge stort ground plane (70x70mm helst)
 - Micro strip antenna (rigtig PCB antenne)?
@@ -196,6 +203,7 @@ This seems the only reasonable way to get a GNSS module with single-satellite ti
     - Linear polarization, so -3dB by default
     - Very small, omnidirectional, no ground plane necessary, highly convenient and cheap too
     - [RUN mXTEND NN02-224](https://www.digikey.com/en/products/detail/ignion/NN02-224/10108242)
+    - [TRIO mXTEND NN03-310](https://www.digikey.com/en/products/detail/ignion/NN03-310/10108235) &larr; they say it works well inside even metal enclosures?? impressive
 
 # Offline timekeeping
 Forskellige niveauer af præcision: MCUens interne RC oscillator, normal kvartskrystal, temperaturkonpenseret krystaloscillator (TCXO), ovnkontrolleret krystaloscillator (OCXO). Desuden kan en oscillator *disciplineres* mht. et præcist eksternt signal, f.eks. GPS for en stor forbedring i stabilitet.
@@ -222,7 +230,7 @@ ATtiny2313 man tage 0-16MHz som ekstern clock (tabel 9 i datablad). Ekstern cloc
     - [ECS ECS-TXO53-S3](https://mou.sr/4wcsA3K)
 
 
-Vi vil gerne under 1s afvigelse over et år uden GPS, dette kræver &lt;31ppb afvigelse. Fordi afvigelse altid er opgivet over hele oscillatorens temperaturspænd, vil den virkelige nøjagtig nære en del bedre. Vi går efter &lt;50ppb efter disciplinering. Ved at antage at disciplinering giver 10x forbedring &rarr; 500ppb.
+Vi vil gerne under 1s afvigelse over et år uden GPS, dette kræver &lt;31ppb afvigelse. Fordi afvigelse altid er opgivet over hele oscillatorens temperaturspænd, vil den virkelige nøjagtighed være en del bedre. Vi går efter &lt;50ppb efter disciplinering. Ved at antage at disciplinering giver 10x forbedring &rarr; 500ppb.
 
 XO specifikationskrav: &pm;0.5ppm or better, 10-16MHz, quartz/mems, DIP14 package, 70&deg;C
 
@@ -231,14 +239,15 @@ Lysstyrken fra rørene skal kunne dæmpes af MCUen, for at tilpasse til lysnivea
 Rørenes lysstyrke er strømstyret, så der skal være justerbar strømbegrænser i serie med rørene.
 Hver lampe skal have sin egen uafhængige strømbegrænser, både for at sikre jævn lysstyrke ved variationer i rørimpedans mellem lamper og mellem cifre, men mere vigtigt som overstrømsbeskyttelse i tilfælde af at et rør fejler eller bliver afmonteret.
 
-SN74141 skal være ved GND niveau, derfor må strømbegrænser placeres før denne, og altså med collector ved ca. 60V når røret er slukket og &lt;2.5V når det er tændt. Du skal også bruge 10x så mange ved at sætte dem efter røret &rarr; de skal være før!
+SN74141 skal være ved GND niveau, derfor må strømbegrænser placeres før denne, og altså med collector ved ca. 60V når røret er slukket og &lt;2.5V når det er tændt. Du skal også bruge 10x så mange ved at sætte dem mellem rør og IC &rarr; de skal være før røret!
 
 1:6 high-side current mirror med PNP transistorer, hvor hvert rør får en transistor.
+Emitter degeneration
 Til at generere referencestrøm bruges en low-side opamp drevet NPN transistor. 
 Mellem NPN og PNP sættes en modstand så ingen behøver kunne klare høje spændinger.
 
 
-# Reserveforsyning
+# ~~Reserveforsyning~~ Første version har ingen reserveforsyning
 ## Standby strømforbrug
 - Oscillator
     - SiTime rækker ca. 50mA - aaaaalt for meget
@@ -267,23 +276,66 @@ Options:
 - Extern clock multiplexer
 - Brug AVR Dx, de kan køre 20MHz ved 1.8V!?
 
-
-
-# Udførsel, lagkagekasse
-Bruger den første kasse der blev bygget, den laserskårede. 
-6 IN-8 rør, 2 NE-2 lamper. Ingen optokoblere. 
-Forsynet med 170V reguleret direkte fra ensrettet mains, derudover lille indpakket 5V AC-DC forsyning. 
-Forsyning på separat print, som hænger under styreprint med 20mm standoffs, og bruger disse til forbindelse.
-Ensretter, CRC filter, TO-3 transistor, (en cap mere?)
-Strømindgang via IEC C7 stik uden ground, intet at bruge det til.
-
 To ting kan ødelægge livstiden af en supercap: spænding samt temperatur. Hvis begge disse er lave er der måske håb for at den holder længe nok. Spænding har en langt stærkere effekt end temperature. 0.2V lavere spænding vil fordoble levetiden, mens 10C mindre gør det samme [Supercap lifetime explained PDF].
 
 Med switchmode vil den ligge under 30C næsten altid &rarr; 40C under 70C &rarr; 10^4 forbedring i levetid.
 
+# Udførsel, første version
+### Isenkram
+Bruger en ny urkasse som er 3D printet da der ikke er plads i den oprindelige. 
+6 IN-8 rør, 2x2 NE-2 lamper.
+
+### Printkort
+Uret består af tre printkort, hver med deres funktion: driverprint, styreprint, og forsyningsprint. Dette gør prototypen mere modulær og dermed nemmere at fejlsøge og videreudvikle. Det gør også vedligeholdelse og reparation lettere i tilfælde af fejl, da kun det fejlramte print behøves skiftes.
+
+Øverst er driverprintet, som får strøm fra forsyningsprintet og signal fra styreprintet, og trækker nixierørne.
+Styreprintet er hvor tidtagning foregår og hvor styresignaler bliver genereret.
+Forsyningsprintet indeholder strømindgang, HV boost converter, samt lineære regulatorer til 5V og 1V8.
+
+
+### Strømforsyningsprint
+Forsynet med 12V USB PD gennem Adafruit breakout board, derefter HV boost-converter samt to små lineære regulatorer, 5V og 1V8 til logik. 
+Strømforsyning er placeret på separat print som hænger under styreprint med ??mm standoffs, og bruger disse til forbindelse.
+Ingen nødstrømsforsyning.
+Keramiske kondensator til spændingsudjævning, ingen elektrolytter. 
+Boost converterens udgangsspænding kan justeres, og denne skal kunne indstilles på printet med en DIP switch (2 bit, fire niveauer). Højere spænding kan hjælpe med at tænde hurtigere i mørke.
+
+Boost converter er Recom R12-150B. USB indgang er breakout board fra Adafruit.
+
+### Styreprint
+Styreprintet består af en mikrocontroller, en TCXO, en GNSS antenne, GNSS modul
+
+AVRxxDA28 mikrocontroller v. konstant 24MHz 1V8. Den kører efter intern, unøjagtig oscillator. Den nøjagtige, eksterne oscillator bliver brugt til at trigger en timer på MCUen.
+Hvilken oscillator?
+
+TCXOen er hvad styrer tidstagning direkte - GNSS bliver brugt udelukkende til at disciplinere TCXOen, og til at hente lokation og tidspunkt.
+
+Tidszone kan ikke sættes, den kører efter CET/CEST. Automatisk tidszoneskift kan tilføjes senere i software.
+
+### Driverprint
+Al styrelogik isoleret fra HS-elektronik ved optokoblere.
+Nixierør bliver trukket af IC SN74141.
 
 
 
+
+### Radio
+Chip antenna booster, sandsynligvis Ignion RUN mXTEND NN02-224. Den burde være den bedste blandt Ignions portefølje til GNSS-only.
+GNNS modul er uBlox M8T.
+Derudover skal der være LNA og SAW filter for at give den absolut bedst mulige følsomhed, da det er kritisk indendørs. Evt. kan de to kombineres i en enhed.
+PCB skal have så stort ground plane som muligt. Antennen vil gerne placeres i ground plane's længderetning, og gerne i hjørnet (kilde?).
+
+### Lysstyrkeregulering
+Hvert nixierør har sin egen strømbegrænsende transistor som styres som strømspejl af en og samme hovedtransistor. Brug BJT til strømspejler, da diskrete FETs har enorm variation i Vt. Brug også emitter degeneration til at modvirke strømfejl.
+Strømmen gennem denne er fast og indstillet med en modstandskreds.
+
+
+Denne styres af mikrocontroller med PWM gennem optokobler og LPF. 
+Et analogt (feedback)kredsløb på HS siden sørger for at strømmen gennem rørene matcher duty-cycle.
+
+
+### Diverse sensorer
+Lyssensor. Temperaturføler indenfor og udenfor.
 
 
 # Komponenter, generel
@@ -316,7 +368,7 @@ Med switchmode vil den ligge under 30C næsten altid &rarr; 40C under 70C &rarr;
     - GPS antennestik
     - Backup batteri/supercap
 
-# Enclosure
+# Urkasse
 ### Varmeafgivelse
 - Original laserskåret lagkagekasse
     - Test 1: P=4W, UT=22C, IT=67C &rarr; +45C v. 4W = 11.25 K/W
